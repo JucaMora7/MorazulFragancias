@@ -231,3 +231,22 @@ test('cada cambio de producto deja registro de auditoría con quién lo hizo', a
   const [[inactivar]] = await sequelize.query("SELECT detalle FROM auditoria WHERE entidad = 'producto' AND accion = 'inactivar' LIMIT 1");
   assert.equal(inactivar.detalle.cambio, 'inactivar');
 });
+
+test('carga el perfil de Bharara King por nombre sin restaurarlo después de una edición', async () => {
+  const f = await crearFragancia('Bharara King', { codigo: 'CAB-901' });
+  const ruta = `/api/fragancias/${f.id_fragancia}`;
+  const archivo = path.join(__dirname, '..', '..', 'db', 'migrations', '007_perfil_bharara_king.sql');
+  const migracion = await readFile(archivo, 'utf8');
+
+  await sequelize.query(migracion);
+  assert.equal((await api.post(`/api/productos/${f.presentaciones[0].id_producto}/publicar`)).status, 200);
+  const ficha = (await publico(f.codigo)).body.fragancia;
+  assert.equal(ficha.familia_olfativa, 'Ámbar frutal');
+  assert.ok(ficha.notas_olfativas && ficha.ocasiones);
+  assert.equal(ficha.perfil_olfativo_orientativo, true);
+
+  const borrado = { familia_olfativa: null, notas_olfativas: null, ocasiones: null, estado_perfil_olfativo: 'confirmado' };
+  assert.equal((await api.patch(ruta).send(borrado)).status, 200);
+  await sequelize.query(migracion);
+  assert.equal((await api.get(ruta)).body.fragancia.familia_olfativa, null);
+});
