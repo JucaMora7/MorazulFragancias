@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ContactoProvider } from '../util/ContactoContext.jsx';
 import Detalle from './Detalle.jsx';
@@ -38,7 +38,7 @@ describe('Detalle de producto', () => {
     expect(screen.getAllByText('Disponible').length).toBeGreaterThan(0);
     expect(screen.getByText('La compra se completa por WhatsApp. Aún no vendemos en línea.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Perfil olfativo' })).not.toBeInTheDocument();
-    expect(document.title).toBe('ASAD LATTAFA 30 ml · Morazul Fragancias');
+    expect(document.title).toBe('ASAD LATTAFA · Morazul Fragancias');
   });
 
   it('agrupa los datos disponibles antes de los botones y avisa si el perfil es orientativo', async () => {
@@ -64,6 +64,54 @@ describe('Detalle de producto', () => {
     expect(url.searchParams.get('text')).toBe('Hola, me interesa ASAD LATTAFA de 30 ml ($ 20.000). ¿Está disponible?');
     expect(enlace).toHaveAttribute('target', '_blank');
     expect(enlace).toHaveAttribute('rel', expect.stringContaining('noopener'));
+  });
+
+  it('abre el menú nativo para compartir la URL canónica', async () => {
+    const share = vi.fn().mockResolvedValue();
+    const writeText = vi.fn();
+    vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+    montar({ '/api/publico/catalogo/cab-001': () => ({ fragancia: A }) }, 'cab-001');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir fragancia' }));
+
+    expect(share).toHaveBeenCalledWith({ title: 'ASAD LATTAFA · Morazul Fragancias', url: expect.stringMatching(/\/producto\/CAB-001$/) });
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('copia la URL cuando el navegador no permite compartir y lo confirma', async () => {
+    const share = vi.fn();
+    const writeText = vi.fn().mockResolvedValue();
+    vi.stubGlobal('navigator', { share, canShare: () => false, clipboard: { writeText } });
+    montar({ '/api/publico/catalogo/CAB-001': () => ({ fragancia: A }) });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir fragancia' }));
+
+    expect(await screen.findByText('Enlace copiado.')).toHaveAttribute('role', 'status');
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/producto\/CAB-001$/));
+    expect(share).not.toHaveBeenCalled();
+  });
+
+  it('permite copiar a mano si falla el portapapeles', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('Permiso denegado'));
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    montar({ '/api/publico/catalogo/CAB-001': () => ({ fragancia: A }) });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir fragancia' }));
+
+    expect((await screen.findByRole('textbox', { name: 'Copia este enlace' })).value).toMatch(/\/producto\/CAB-001$/);
+    expect(screen.queryByText('Enlace copiado.')).not.toBeInTheDocument();
+  });
+
+  it('respeta la cancelación del menú nativo', async () => {
+    const share = vi.fn().mockRejectedValue(new DOMException('Cancelado', 'AbortError'));
+    const writeText = vi.fn();
+    vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+    montar({ '/api/publico/catalogo/CAB-001': () => ({ fragancia: A }) });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir fragancia' }));
+
+    await waitFor(() => expect(share).toHaveBeenCalledOnce());
+    expect(writeText).not.toHaveBeenCalled();
   });
 
   it('un producto agotado lo indica con texto y cambia el botón a "Preguntar"', async () => {

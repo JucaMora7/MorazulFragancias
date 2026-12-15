@@ -1,6 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/ficha/*.js": {
+      "includeFiles": "dist/index.html"
+    },
+    "api/imagen/*.js": {
+      "includeFiles": "src/assets/{fragancias/*.webp,frasco-generico.svg}"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/producto/:codigo/imagen.jpg",
+      "destination": "/api/imagen/:codigo"
+    },
+    {
+      "source": "/producto/:codigo",
+      "destination": "/api/ficha/:codigo"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

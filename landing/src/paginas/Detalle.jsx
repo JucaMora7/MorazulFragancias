@@ -5,6 +5,7 @@ import { pesos } from '../util/formato.js';
 import { mensajeDeProducto } from '../util/whatsapp.js';
 import BotonWhatsApp from '../componentes/BotonWhatsApp.jsx';
 import BotonCarrito from '../componentes/BotonCarrito.jsx';
+import BotonCompartir from '../componentes/BotonCompartir.jsx';
 import Disponibilidad from '../componentes/Disponibilidad.jsx';
 import FotoProducto from '../componentes/FotoProducto.jsx';
 import TarjetaProducto from '../componentes/TarjetaProducto.jsx';
@@ -39,8 +40,9 @@ function Relacionados({ categoria, codigoActual }) {
 export default function Detalle() {
   const { codigo } = useParams();
   const carga = useCarga(() => obtener(`/api/publico/catalogo/${encodeURIComponent(codigo)}`), [codigo]);
-  const f = carga.datos?.fragancia;
-  useTitulo(f ? `${f.nombre} 30 ml` : carga.error?.estado === 404 ? 'Producto no encontrado' : 'Producto');
+  const fragancia = carga.datos?.fragancia;
+  const f = fragancia?.codigo === codigo.toUpperCase() ? fragancia : null;
+  useTitulo(f?.nombre ?? (carga.error?.estado === 404 ? 'Producto no encontrado' : undefined));
 
   if (carga.error?.estado === 404) return <NoEncontrada texto="No encontramos esa fragancia. Puede que ya no esté disponible." />;
   if (carga.error) return <div className="pagina"><ErrorCarga error={carga.error} onReintentar={carga.recargar} /></div>;
@@ -122,6 +124,7 @@ export default function Detalle() {
                 Volver al catálogo
               </Link>
             </div>
+            <BotonCompartir key={f.codigo} codigo={f.codigo} nombre={f.nombre} />
             <p className="pequeno tenue">La compra se completa por WhatsApp. Aún no vendemos en línea.</p>
           </div>
         </div>
