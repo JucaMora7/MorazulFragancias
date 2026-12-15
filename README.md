@@ -63,6 +63,14 @@ Los comandos se completan a medida que avanzan las etapas.
    - Si una imagen no existe (por ejemplo, mientras no se suban las fotos genéricas), se muestra una ilustración neutra de Morazul.
    - Pruebas: `npm test`. Compilar para producción: `npm run build` (queda en `landing/dist/`).
 
+### Enlaces de fichas de fragancias
+
+La landing sirve los metadatos de `/producto/:codigo` en el HTML inicial. La función de Vercel lee la ficha de la API pública en cada solicitud. Las imágenes para compartir se sirven en JPEG y usan, en orden, la foto propia del panel, la foto incluida del catálogo y el respaldo de Morazul. Las fichas retiradas devuelven HTTP 404.
+
+En el proyecto de Vercel de la landing, configura el directorio raíz `landing`, el preset Vite y las variables `VITE_API_URL` (API pública) y `VITE_LANDING_URL` (origen canónico público de la landing). Si la API sirve fotos desde un almacén externo distinto de Vercel Blob, configura también `IMAGENES_BASE_URL` en la landing con la misma base pública que usa la API.
+
+Con la API en ejecución, `npm run dev` y `npm run preview` sirven las mismas etiquetas en local. Tras desplegar, comparte dos fichas públicas en WhatsApp y comprueba que se muestra el nombre, la descripción y la foto de cada una.
+
 ## Etapas
 
 El orden está en `docs/05-plan-de-construccion.md`. Cada etapa es una rama y un commit.

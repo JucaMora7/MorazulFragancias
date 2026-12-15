@@ -32,6 +32,7 @@ export function useRetraso(valor, ms = 350) {
 // Título de la pestaña por página.
 export function useTitulo(titulo) {
   useEffect(() => {
+    if (titulo === undefined) return;
     document.title = titulo ? `${titulo} · Morazul Fragancias` : 'Morazul Fragancias · Lociones y perfumes en Neiva';
   }, [titulo]);
 }
