@@ -37,7 +37,23 @@ describe('Detalle de producto', () => {
     expect(screen.getByText('30 ml')).toBeInTheDocument();
     expect(screen.getAllByText('Disponible').length).toBeGreaterThan(0);
     expect(screen.getByText('La compra se completa por WhatsApp. Aún no vendemos en línea.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Perfil olfativo' })).not.toBeInTheDocument();
     expect(document.title).toBe('ASAD LATTAFA 30 ml · Morazul Fragancias');
+  });
+
+  it('agrupa los datos disponibles antes de los botones y avisa si el perfil es orientativo', async () => {
+    montar({ '/api/publico/catalogo/CAB-001': () => ({
+      fragancia: { ...A, familia_olfativa: 'Ámbar especiada', notas_olfativas: null, ocasiones: 'Noches frescas', perfil_olfativo_orientativo: true },
+    }) });
+    const perfil = await screen.findByRole('region', { name: 'Perfil olfativo' });
+    const tarjeta = perfil.parentElement;
+    expect(tarjeta).toContainElement(screen.getByText('30 ml', { exact: true }));
+    const whatsapp = screen.getByRole('link', { name: /Pedir por WhatsApp/ });
+    expect(tarjeta.compareDocumentPosition(whatsapp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Ámbar especiada')).toBeInTheDocument();
+    expect(screen.queryByText('Notas', { exact: true })).not.toBeInTheDocument();
+    expect(screen.getByText('Noches frescas')).toBeInTheDocument();
+    expect(screen.getByText('Descripción orientativa del aroma.')).toBeInTheDocument();
   });
 
   it('el botón de pedido abre WhatsApp con el mensaje del producto', async () => {

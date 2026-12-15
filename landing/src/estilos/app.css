@@ -576,23 +576,21 @@
   flex-wrap: wrap;
   gap: 16px;
 }
-.detalles {
-  width: 100%;
-  margin: 0;
-  padding: 4px 20px;
+.producto__detalles {
+  align-self: stretch;
+  min-width: 0;
+  padding: 10px clamp(14px, 2.5vw, 20px);
   border: 1px solid var(--line-default);
   border-radius: var(--radio-tarjeta);
 }
-.detalles > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line-default);
+.detalles {
+  margin: 0;
 }
-.detalles > div:last-child {
-  border-bottom: 0;
+.detalles > div {
+  display: grid;
+  grid-template-columns: minmax(0, 13ch) minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0;
 }
 .detalles dt {
   color: var(--ink-600);
@@ -600,7 +598,8 @@
 .detalles dd {
   margin: 0;
   font-weight: 600;
-  text-align: right;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 .producto__precio .titulo-l {
   font-weight: 800;
@@ -609,6 +608,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+.perfil-olfativo {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-default);
+}
+.perfil-olfativo .detalles {
+  margin-top: 6px;
 }
 
 /* ---------- Contacto ---------- */

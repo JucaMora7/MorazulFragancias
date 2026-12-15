@@ -48,6 +48,11 @@ export default function Detalle() {
 
   const p = f.presentaciones[0];
   const agotado = p.disponibilidad === 'Agotado';
+  const perfil = [
+    ['Familia olfativa', f.familia_olfativa],
+    ['Notas', f.notas_olfativas],
+    ['Ocasiones recomendadas', f.ocasiones],
+  ].filter(([, valor]) => valor);
 
   return (
     <>
@@ -71,26 +76,42 @@ export default function Detalle() {
             </p>
             {f.inspirada_en && <p className="tenue">Inspirada en {f.inspirada_en}.</p>}
 
-            <dl className="detalles">
-              <div>
-                <dt>Presentación</dt>
-                <dd>{p.presentacion_ml} ml</dd>
-              </div>
-              <div>
-                <dt>Categoría</dt>
-                <dd>{f.categoria}</dd>
-              </div>
-              {f.es_arabe && (
+            <div className="producto__detalles">
+              <dl className="detalles">
                 <div>
-                  <dt>Origen</dt>
-                  <dd>Árabe</dd>
+                  <dt>Presentación</dt>
+                  <dd>{p.presentacion_ml} ml</dd>
                 </div>
+                <div>
+                  <dt>Categoría</dt>
+                  <dd>{f.categoria}</dd>
+                </div>
+                {f.es_arabe && (
+                  <div>
+                    <dt>Origen</dt>
+                    <dd>Árabe</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Disponibilidad</dt>
+                  <dd>{p.disponibilidad}</dd>
+                </div>
+              </dl>
+              {perfil.length > 0 && (
+                <section className="perfil-olfativo" aria-labelledby="titulo-perfil-olfativo">
+                  <h2 className="titulo-m" id="titulo-perfil-olfativo">Perfil olfativo</h2>
+                  {f.perfil_olfativo_orientativo && <p className="pequeno tenue">Descripción orientativa del aroma.</p>}
+                  <dl className="detalles">
+                    {perfil.map(([etiqueta, valor]) => (
+                      <div key={etiqueta}>
+                        <dt>{etiqueta}</dt>
+                        <dd>{valor}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
               )}
-              <div>
-                <dt>Disponibilidad</dt>
-                <dd>{p.disponibilidad}</dd>
-              </div>
-            </dl>
+            </div>
 
             <div className="producto__acciones">
               <BotonCarrito key={f.codigo} fragancia={f} />

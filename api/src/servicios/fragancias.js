@@ -6,6 +6,7 @@ const almacenamiento = require('./almacenamiento');
 const SELECCION = `
   SELECT f.id_fragancia, f.codigo, f.nombre, f.id_categoria, c.nombre AS categoria,
          f.inspirada_en, f.es_arabe, f.color_caja, f.nota, f.imagen_url, f.activa,
+         f.familia_olfativa, f.notas_olfativas, f.ocasiones, f.estado_perfil_olfativo,
          COALESCE(json_agg(json_build_object(
              'id_producto', p.id_producto,
              'presentacion_ml', p.presentacion_ml,

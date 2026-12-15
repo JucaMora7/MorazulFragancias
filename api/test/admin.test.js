@@ -1,5 +1,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
 const { request, sequelize, preparar, conSesion, cerrar } = require('./ayudas');
 
 let ctx;
@@ -35,6 +37,41 @@ test('lista categorías y fragancias con su producto de 30 ml', async () => {
   assert.equal(f.presentaciones[0].presentacion_ml, 30);
   assert.equal(f.presentaciones[0].estado, 'activo');
   assert.equal(f.presentaciones[0].precio_venta, 20000);
+});
+
+test('la migración da un perfil a las 125 fragancias y conserva las ediciones del panel', async () => {
+  const lista = await api.get('/api/fragancias?limite=150');
+  assert.equal(lista.status, 200);
+  assert.equal(lista.body.fragancias.length, 125);
+  for (const f of lista.body.fragancias) {
+    assert.ok(f.familia_olfativa && f.notas_olfativas && f.ocasiones, f.codigo);
+    assert.ok(['orientativo', 'por_revisar'].includes(f.estado_perfil_olfativo));
+  }
+  assert.equal(lista.body.fragancias.find((f) => f.codigo === 'NIO-001').estado_perfil_olfativo, 'por_revisar');
+  const original = lista.body.fragancias.find((f) => f.codigo === 'CAB-001');
+  const ruta = `/api/fragancias/${original.id_fragancia}`;
+  assert.equal((await publico(original.codigo)).body.fragancia.perfil_olfativo_orientativo, true);
+  assert.equal((await api.patch(ruta).send({ estado_perfil_olfativo: 'otro' })).status, 400);
+  assert.equal((await api.patch(ruta).send({ notas_olfativas: 'x'.repeat(401) })).status, 400);
+  const cambios = {
+    familia_olfativa: 'Amaderada',
+    notas_olfativas: 'Cedro y bergamota',
+    ocasiones: 'Reuniones al aire libre',
+    estado_perfil_olfativo: 'confirmado',
+  };
+  assert.equal((await api.patch(ruta).send(cambios)).status, 200);
+  assert.equal((await api.patch(ruta).send({ notas_olfativas: null })).status, 200);
+
+  const migracion = path.join(__dirname, '..', '..', 'db', 'migrations', '006_perfiles_olfativos.sql');
+  await sequelize.query(await readFile(migracion, 'utf8'));
+
+  const ficha = (await publico(original.codigo)).body.fragancia;
+  assert.equal(ficha.familia_olfativa, cambios.familia_olfativa);
+  assert.equal(ficha.notas_olfativas, null);
+  assert.equal(ficha.ocasiones, cambios.ocasiones);
+  assert.equal(ficha.perfil_olfativo_orientativo, false);
+  assert.equal(ficha.presentaciones[0].precio, original.presentaciones[0].precio_venta);
+  assert.equal((await api.get(ruta)).body.fragancia.estado_perfil_olfativo, 'confirmado');
 });
 
 test('publicar un producto sin precio falla con un mensaje claro y no cambia nada', async () => {
@@ -193,4 +230,23 @@ test('cada cambio de producto deja registro de auditoría con quién lo hizo', a
   assert.ok(total >= 5);
   const [[inactivar]] = await sequelize.query("SELECT detalle FROM auditoria WHERE entidad = 'producto' AND accion = 'inactivar' LIMIT 1");
   assert.equal(inactivar.detalle.cambio, 'inactivar');
+});
+
+test('carga el perfil de Bharara King por nombre sin restaurarlo después de una edición', async () => {
+  const f = await crearFragancia('Bharara King', { codigo: 'CAB-901' });
+  const ruta = `/api/fragancias/${f.id_fragancia}`;
+  const archivo = path.join(__dirname, '..', '..', 'db', 'migrations', '007_perfil_bharara_king.sql');
+  const migracion = await readFile(archivo, 'utf8');
+
+  await sequelize.query(migracion);
+  assert.equal((await api.post(`/api/productos/${f.presentaciones[0].id_producto}/publicar`)).status, 200);
+  const ficha = (await publico(f.codigo)).body.fragancia;
+  assert.equal(ficha.familia_olfativa, 'Ámbar frutal');
+  assert.ok(ficha.notas_olfativas && ficha.ocasiones);
+  assert.equal(ficha.perfil_olfativo_orientativo, true);
+
+  const borrado = { familia_olfativa: null, notas_olfativas: null, ocasiones: null, estado_perfil_olfativo: 'confirmado' };
+  assert.equal((await api.patch(ruta).send(borrado)).status, 200);
+  await sequelize.query(migracion);
+  assert.equal((await api.get(ruta)).body.fragancia.familia_olfativa, null);
 });

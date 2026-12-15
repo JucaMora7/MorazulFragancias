@@ -11,7 +11,8 @@
     "start": "node src/servidor.js",
     "dev": "node --watch src/servidor.js",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
-    "crear-admin": "node scripts/crear-admin.js"
+    "crear-admin": "node scripts/crear-admin.js",
+    "migrar-perfiles": "node scripts/migrar-perfiles.js"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",
