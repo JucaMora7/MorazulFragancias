@@ -47,12 +47,22 @@ describe('Inicio', () => {
     expect(screen.getByRole('heading', { name: '¿Listo para hacer tu pedido?' })).toBeInTheDocument();
   });
 
-  it('la portada no usa fotos de otras marcas: solo la ilustración propia', () => {
+  it('la portada muestra una imagen editorial decorativa', () => {
     montar(<Inicio />, { '/api/publico/catalogo': () => catalogo([]) });
     const imagenes = [...document.querySelectorAll('.portada img')];
     expect(imagenes.length).toBe(1);
-    // Vite incrusta el SVG pequeño como dato (data:), no como archivo remoto de otra marca.
-    expect(imagenes[0].getAttribute('src')).toMatch(/^data:image\/svg\+xml|frasco-generico/);
+    expect(imagenes[0]).toHaveAttribute('src', expect.stringContaining('portada-aromas.webp'));
+    expect(imagenes[0]).toHaveAttribute('alt', '');
+  });
+
+  it('enlaza las colecciones con filtros del catálogo y obtiene el identificador de Unisex', async () => {
+    montar(<Inicio />, {
+      '/api/publico/catalogo': () => catalogo([]),
+      '/api/publico/categorias': () => ({ categorias: [{ id_categoria: 13, nombre: 'Unisex' }] }),
+    });
+    expect(screen.getByRole('link', { name: 'Fragancias árabes' })).toHaveAttribute('href', '/catalogo?arabes=1');
+    expect(screen.getByRole('link', { name: 'Disponibles ahora' })).toHaveAttribute('href', '/catalogo?disponibles=1');
+    expect(await screen.findByRole('link', { name: 'Para regalar' })).toHaveAttribute('href', '/catalogo?categoria=13');
   });
 
   it('si la API falla, el resto de la página sigue visible y se puede reintentar', async () => {

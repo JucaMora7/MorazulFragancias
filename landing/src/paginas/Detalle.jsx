@@ -4,6 +4,7 @@ import { useCarga, useTitulo } from '../util/ganchos.js';
 import { pesos } from '../util/formato.js';
 import { mensajeDeProducto } from '../util/whatsapp.js';
 import BotonWhatsApp from '../componentes/BotonWhatsApp.jsx';
+import BotonCarrito from '../componentes/BotonCarrito.jsx';
 import Disponibilidad from '../componentes/Disponibilidad.jsx';
 import FotoProducto from '../componentes/FotoProducto.jsx';
 import TarjetaProducto from '../componentes/TarjetaProducto.jsx';
@@ -59,7 +60,7 @@ export default function Detalle() {
 
         <div className="producto">
           <div className="producto__foto">
-            <FotoProducto src={f.imagen_url} alt={`Frasco de ${f.nombre}`} />
+            <FotoProducto src={f.imagen_url} codigo={f.codigo} alt={`Frasco de ${f.nombre}`} />
           </div>
           <div className="producto__info">
             <p className="etiqueta-texto mudo">{f.categoria.toUpperCase()}</p>
@@ -92,6 +93,7 @@ export default function Detalle() {
             </dl>
 
             <div className="producto__acciones">
+              <BotonCarrito key={f.codigo} fragancia={f} />
               <BotonWhatsApp mensaje={mensajeDeProducto({ nombre: f.nombre, presentacion_ml: p.presentacion_ml, precio: p.precio })}>
                 {agotado ? 'Preguntar por WhatsApp' : 'Pedir por WhatsApp'}
               </BotonWhatsApp>

@@ -1,21 +1,25 @@
 import { useState } from 'react';
 import frascoGenerico from '../assets/frasco-generico.svg';
 
-// Foto del producto. Si la imagen no existe o no carga (por ejemplo, mientras no se suben las
-// fotos genéricas), se muestra una ilustración neutra de Morazul en su lugar.
-export default function FotoProducto({ src, alt = '', className = '' }) {
-  const [fallo, setFallo] = useState(false);
-  const usarRespaldo = !src || fallo;
+const fotosDelCatalogo = import.meta.glob('../assets/fragancias/*.webp', { eager: true, query: '?url', import: 'default' });
+
+export default function FotoProducto({ src, codigo, alt = '', className = '' }) {
+  const [fallidas, setFallidas] = useState([]);
+  const fotoDelCatalogo = fotosDelCatalogo['../assets/fragancias/' + codigo?.toUpperCase() + '.webp'];
+  // Una foto propia del panel prevalece sobre la incluida en la landing.
+  const fuentes = /\/genericas\//i.test(src ?? '') ? [fotoDelCatalogo, src] : [src, fotoDelCatalogo];
+  const foto = fuentes.find((url) => url && !fallidas.includes(url));
+  const usarRespaldo = !foto;
   return (
     <img
       className={`foto ${className}`.trim()}
-      src={usarRespaldo ? frascoGenerico : src}
+      src={foto || frascoGenerico}
       alt={usarRespaldo ? '' : alt}
       loading="lazy"
       decoding="async"
       width="240"
       height="240"
-      onError={() => setFallo(true)}
+      onError={foto ? () => setFallidas((anteriores) => [...anteriores, foto]) : undefined}
       data-respaldo={usarRespaldo ? 'si' : undefined}
     />
   );

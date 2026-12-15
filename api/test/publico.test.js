@@ -120,3 +120,24 @@ test('el contacto trae WhatsApp y correo; horario y dirección quedan por defini
   assert.equal(r.body.horario, null);
   assert.equal(r.body.direccion, null);
 });
+
+test('el filtro de disponibilidad incluye poco stock y calcula el total antes de paginar', async () => {
+  await sequelize.query(`
+    UPDATE producto p
+      SET existencias = CASE f.codigo WHEN 'CAB-001' THEN 12 ELSE 1 END,
+          umbral_minimo = 3
+      FROM fragancia f
+     WHERE f.id_fragancia = p.id_fragancia AND f.codigo IN ('CAB-001', 'CAB-005')
+  `);
+  const primera = await get('/api/publico/catalogo?disponibles=true&arabes=true&limite=1');
+  const segunda = await get('/api/publico/catalogo?disponibles=true&arabes=true&limite=1&pagina=2');
+  assert.equal(primera.status, 200);
+  assert.equal(segunda.status, 200);
+  assert.equal(primera.body.total, 2);
+  assert.equal(primera.body.total_paginas, 2);
+  assert.deepEqual(
+    [...primera.body.fragancias, ...segunda.body.fragancias].map((f) => f.presentaciones[0].disponibilidad).sort(),
+    ['Disponible', 'Pocas unidades'],
+  );
+  assert.equal((await get('/api/publico/catalogo?disponibles=quizas')).status, 400);
+});

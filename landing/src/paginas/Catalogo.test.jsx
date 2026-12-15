@@ -74,6 +74,16 @@ describe('Catálogo', () => {
     expect(screen.getByTestId('url')).toHaveTextContent('q=asad');
   });
 
+  it('aplica la disponibilidad al abrir la colección y permite quitar el filtro', async () => {
+    const { llamadas } = montar({ '/api/publico/catalogo': () => catalogo([A, B]) }, '/catalogo?disponibles=1');
+    await screen.findByText('ASAD LATTAFA');
+    expect(llamadas.find((l) => l.ruta === '/api/publico/catalogo').consulta.disponibles).toBe('true');
+    expect(screen.getByRole('button', { name: 'Disponibles ahora' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Todos' }));
+    expect(screen.getByTestId('url')).toHaveTextContent(/^\/catalogo$/);
+    await waitFor(() => expect(llamadas.filter((l) => l.ruta === '/api/publico/catalogo').at(-1).consulta.disponibles).toBeUndefined());
+  });
+
   it('pagina el catálogo', async () => {
     const { llamadas } = montar({ '/api/publico/catalogo': () => catalogo([A], { total: 25, total_paginas: 3 }) });
     await screen.findByText('Página 1 de 3');

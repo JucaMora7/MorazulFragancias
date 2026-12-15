@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { pesos } from '../util/formato.js';
 import FotoProducto from './FotoProducto.jsx';
 import Disponibilidad from './Disponibilidad.jsx';
+import BotonCarrito from './BotonCarrito.jsx';
 
 // Tarjeta de una fragancia en el catálogo. Hoy cada fragancia se vende solo en 30 ml.
 export default function TarjetaProducto({ fragancia }) {
@@ -9,7 +10,7 @@ export default function TarjetaProducto({ fragancia }) {
   return (
     <article className="tarjeta-producto">
       <Link to={`/producto/${fragancia.codigo}`} className="tarjeta-producto__foto" tabIndex={-1} aria-hidden="true">
-        <FotoProducto src={fragancia.imagen_url} alt={`Frasco de ${fragancia.nombre}`} />
+        <FotoProducto src={fragancia.imagen_url} codigo={fragancia.codigo} alt={`Frasco de ${fragancia.nombre}`} />
       </Link>
       <div className="tarjeta-producto__datos">
         <p className="etiqueta-texto mudo">{fragancia.categoria.toUpperCase()}</p>
@@ -22,6 +23,7 @@ export default function TarjetaProducto({ fragancia }) {
         <Link to={`/producto/${fragancia.codigo}`} className="boton boton--secundario boton--bloque" aria-label={`Ver detalle de ${fragancia.nombre}`}>
           Ver detalle
         </Link>
+        <BotonCarrito fragancia={fragancia} bloque />
       </div>
     </article>
   );
