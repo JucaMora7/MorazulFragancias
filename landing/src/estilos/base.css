@@ -20,6 +20,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+#raiz {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#contenido {
+  flex: 1 0 auto;
+}
+
 h1,
 h2,
 h3,
