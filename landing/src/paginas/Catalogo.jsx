@@ -13,6 +13,7 @@ export default function Catalogo() {
   const [params, setParams] = useSearchParams();
   const categoria = params.get('categoria') || '';
   const arabes = params.get('arabes') === '1';
+  const disponibles = params.get('disponibles') === '1';
   const q = params.get('q') || '';
   const pagina = Math.max(1, Number.parseInt(params.get('pagina') || '1', 10) || 1);
 
@@ -38,12 +39,12 @@ export default function Catalogo() {
 
   const categorias = useCarga(() => obtener('/api/publico/categorias'), []);
   const lista = useCarga(
-    () => obtener('/api/publico/catalogo', { categoria, arabes: arabes ? 'true' : undefined, q: q || undefined, pagina, limite: POR_PAGINA }),
-    [categoria, arabes, q, pagina]
+    () => obtener('/api/publico/catalogo', { categoria, arabes: arabes || undefined, disponibles: disponibles || undefined, q: q || undefined, pagina, limite: POR_PAGINA }),
+    [categoria, arabes, disponibles, q, pagina]
   );
 
   const d = lista.datos;
-  const hayFiltros = Boolean(categoria || arabes || q);
+  const hayFiltros = Boolean(categoria || arabes || disponibles || q);
 
   return (
     <div className="pagina">
@@ -52,7 +53,7 @@ export default function Catalogo() {
 
       <div className="filtros">
         <div className="chips" role="group" aria-label="Filtrar por categoría">
-          <button type="button" className="chip" aria-pressed={!categoria && !arabes} onClick={() => cambiar({ categoria: '', arabes: false })}>
+          <button type="button" className="chip" aria-pressed={!categoria && !arabes && !disponibles} onClick={() => cambiar({ categoria: '', arabes: false, disponibles: false })}>
             Todos
           </button>
           {categorias.datos?.categorias.map((c) => (
@@ -62,6 +63,9 @@ export default function Catalogo() {
           ))}
           <button type="button" className="chip" aria-pressed={arabes} onClick={() => cambiar({ arabes: !arabes, categoria: '' })}>
             Árabes
+          </button>
+          <button type="button" className="chip" aria-pressed={disponibles} onClick={() => cambiar({ disponibles: !disponibles })}>
+            Disponibles ahora
           </button>
         </div>
         <div className="buscador">

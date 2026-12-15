@@ -54,6 +54,9 @@ router.get('/catalogo', async (req, res) => {
   if (req.query.arabes !== undefined && booleano(req.query.arabes, 'arabes')) {
     condiciones.push('v.es_arabe');
   }
+  if (req.query.disponibles !== undefined && booleano(req.query.disponibles, 'disponibles')) {
+    condiciones.push("v.disponibilidad IN ('Disponible', 'Pocas unidades')");
+  }
   if (req.query.q !== undefined) {
     reemplazos.q = patronBusqueda(req.query.q);
     condiciones.push("v.fragancia ILIKE :q ESCAPE '\\'");
