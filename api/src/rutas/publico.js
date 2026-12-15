@@ -77,12 +77,23 @@ router.get('/catalogo', async (req, res) => {
 
 router.get('/catalogo/:codigo', async (req, res) => {
   if (!CODIGO.test(req.params.codigo)) throw noEncontrado('La fragancia no existe');
-  const [fila] = await sequelize.query(`${AGRUPAR} WHERE v.codigo = :codigo ${GRUPOS}`, {
+  const [fila] = await sequelize.query(`
+    WITH ficha AS (${AGRUPAR} WHERE v.codigo = :codigo ${GRUPOS})
+    SELECT ficha.*, f.familia_olfativa, f.notas_olfativas, f.ocasiones, f.estado_perfil_olfativo
+      FROM ficha JOIN fragancia f USING (codigo)`, {
     replacements: { codigo: req.params.codigo.toUpperCase() },
     type: QueryTypes.SELECT,
   });
   if (!fila) throw noEncontrado('La fragancia no existe');
-  res.json({ fragancia: fragancia(fila) });
+  res.json({
+    fragancia: {
+      ...fragancia(fila),
+      familia_olfativa: fila.familia_olfativa,
+      notas_olfativas: fila.notas_olfativas,
+      ocasiones: fila.ocasiones,
+      perfil_olfativo_orientativo: fila.estado_perfil_olfativo !== 'confirmado',
+    },
+  });
 });
 
 // Categorías que tienen al menos una presentación publicada.

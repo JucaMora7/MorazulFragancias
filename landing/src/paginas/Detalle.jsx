@@ -48,6 +48,11 @@ export default function Detalle() {
 
   const p = f.presentaciones[0];
   const agotado = p.disponibilidad === 'Agotado';
+  const perfil = [
+    ['Familia olfativa', f.familia_olfativa],
+    ['Notas', f.notas_olfativas],
+    ['Ocasiones recomendadas', f.ocasiones],
+  ].filter(([, valor]) => valor);
 
   return (
     <>
@@ -102,6 +107,20 @@ export default function Detalle() {
               </Link>
             </div>
             <p className="pequeno tenue">La compra se completa por WhatsApp. Aún no vendemos en línea.</p>
+            {perfil.length > 0 && (
+              <section className="perfil-olfativo" aria-labelledby="titulo-perfil-olfativo">
+                <h2 className="titulo-m" id="titulo-perfil-olfativo">Perfil olfativo</h2>
+                {f.perfil_olfativo_orientativo && <p className="pequeno tenue">Descripción orientativa del aroma.</p>}
+                <dl className="perfil-olfativo__datos">
+                  {perfil.map(([etiqueta, valor]) => (
+                    <div key={etiqueta}>
+                      <dt>{etiqueta}</dt>
+                      <dd>{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
           </div>
         </div>
       </div>

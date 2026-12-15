@@ -14,6 +14,11 @@ const subir = multer({ storage: multer.memoryStorage(), limits: { fileSize: conf
 
 const CODIGO = /^[A-Z]{3}-\d{3}$/;
 const mayusculas = (s) => (s == null ? s : s.toLocaleUpperCase('es-CO'));
+const CAMPOS_EDITABLES = [
+  'nombre', 'id_categoria', 'inspirada_en', 'es_arabe', 'color_caja', 'nota',
+  'familia_olfativa', 'notas_olfativas', 'ocasiones', 'estado_perfil_olfativo',
+];
+const ESTADOS_PERFIL = ['confirmado', 'orientativo', 'por_revisar'];
 
 function rechazarDesconocidos(b, permitidos) {
   const extra = Object.keys(b).filter((k) => !permitidos.includes(k));
@@ -29,6 +34,10 @@ function leerDatos(b, { crear }) {
     es_arabe: booleano(b.es_arabe, 'es_arabe', { requerido: false }),
     color_caja: opcion(b.color_caja, 'El color de caja', ['azul', 'morada'], { requerido: false, nulable: true }),
     nota: texto(b.nota, 'La nota', { max: 200, requerido: false, nulable: true }),
+    familia_olfativa: texto(b.familia_olfativa, 'La familia olfativa', { max: 80, requerido: false, nulable: true }),
+    notas_olfativas: texto(b.notas_olfativas, 'Las notas olfativas', { max: 400, requerido: false, nulable: true }),
+    ocasiones: texto(b.ocasiones, 'Las ocasiones', { max: 240, requerido: false, nulable: true }),
+    estado_perfil_olfativo: opcion(b.estado_perfil_olfativo, 'El estado del perfil olfativo', ESTADOS_PERFIL, { requerido: false }),
   };
   return Object.fromEntries(Object.entries(datos).filter(([, v]) => v !== undefined));
 }
@@ -77,7 +86,7 @@ router.get('/:id', async (req, res) => {
 // Crea la fragancia y su presentación de 30 ml en borrador, con el precio inicial del negocio.
 router.post('/', async (req, res) => {
   const b = cuerpo(req);
-  rechazarDesconocidos(b, ['nombre', 'id_categoria', 'inspirada_en', 'es_arabe', 'color_caja', 'nota', 'codigo']);
+  rechazarDesconocidos(b, [...CAMPOS_EDITABLES, 'codigo']);
   const datos = leerDatos(b, { crear: true });
   const codigoIndicado = mayusculas(texto(b.codigo, 'El código', { max: 10, requerido: false }));
   if (codigoIndicado && !CODIGO.test(codigoIndicado)) throw validacion('El código debe tener el formato CAB-001');
@@ -108,7 +117,7 @@ router.post('/', async (req, res) => {
 router.patch('/:id', async (req, res) => {
   const id = idDe(req);
   const b = cuerpo(req);
-  rechazarDesconocidos(b, ['nombre', 'id_categoria', 'inspirada_en', 'es_arabe', 'color_caja', 'nota']);
+  rechazarDesconocidos(b, CAMPOS_EDITABLES);
   const cambios = leerDatos(b, { crear: false });
   if (!Object.keys(cambios).length) throw validacion('No se envió ningún campo para modificar');
   if (cambios.id_categoria) await exigirCategoria(cambios.id_categoria);

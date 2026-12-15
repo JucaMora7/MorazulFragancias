@@ -610,6 +610,28 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+.perfil-olfativo {
+  align-self: stretch;
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radio-tarjeta);
+  background: var(--brand-50);
+}
+.perfil-olfativo__datos {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.perfil-olfativo__datos dt {
+  font-weight: 700;
+  color: var(--brand-900);
+}
+.perfil-olfativo__datos dd {
+  margin: 2px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 
 /* ---------- Contacto ---------- */
 .contacto {

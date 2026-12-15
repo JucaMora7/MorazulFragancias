@@ -26,6 +26,10 @@ const Fragancia = sequelize.define('fragancia', {
   es_arabe: DataTypes.BOOLEAN,
   color_caja: DataTypes.STRING(10),
   nota: DataTypes.STRING(200),
+  familia_olfativa: DataTypes.STRING(80),
+  notas_olfativas: DataTypes.STRING(400),
+  ocasiones: DataTypes.STRING(240),
+  estado_perfil_olfativo: { type: DataTypes.STRING(16), defaultValue: 'confirmado' },
   imagen_url: DataTypes.STRING(500),
   activa: DataTypes.BOOLEAN,
 });

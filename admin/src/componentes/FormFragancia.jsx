@@ -26,6 +26,10 @@ function Formulario({ fragancia, categorias, onCerrar, onGuardada }) {
   const [inspirada, setInspirada] = useState(fragancia?.inspirada_en ?? '');
   const [arabe, setArabe] = useState(fragancia?.es_arabe ?? false);
   const [nota, setNota] = useState(fragancia?.nota ?? '');
+  const [familia, setFamilia] = useState(fragancia?.familia_olfativa ?? '');
+  const [notasOlfativas, setNotasOlfativas] = useState(fragancia?.notas_olfativas ?? '');
+  const [ocasiones, setOcasiones] = useState(fragancia?.ocasiones ?? '');
+  const [estadoPerfil, setEstadoPerfil] = useState(fragancia?.estado_perfil_olfativo ?? 'confirmado');
   const [codigo, setCodigo] = useState('');
   const [pedirCodigo, setPedirCodigo] = useState(false);
   const [fotoNueva, setFotoNueva] = useState(null);
@@ -110,6 +114,10 @@ function Formulario({ fragancia, categorias, onCerrar, onGuardada }) {
       inspirada_en: inspirada.trim() || null,
       es_arabe: arabe,
       nota: nota.trim() || null,
+      familia_olfativa: familia.trim() || null,
+      notas_olfativas: notasOlfativas.trim() || null,
+      ocasiones: ocasiones.trim() || null,
+      estado_perfil_olfativo: estadoPerfil,
     };
     setEnviando(true);
     try {
@@ -153,6 +161,17 @@ function Formulario({ fragancia, categorias, onCerrar, onGuardada }) {
         <span>Es de origen árabe</span>
       </label>
       <Campo etiqueta="Nota interna (opcional)" maxLength={200} value={nota} onChange={(e) => setNota(e.target.value)} />
+      <fieldset className="perfil-edicion">
+        <legend className="titulo-s">Perfil olfativo</legend>
+        <Campo etiqueta="Familia olfativa" maxLength={80} placeholder="Ej. Amaderada aromática" value={familia} onChange={(e) => setFamilia(e.target.value)} />
+        <Campo etiqueta="Notas olfativas" area rows={2} maxLength={400} placeholder="Ej. Bergamota, cedro y vetiver" value={notasOlfativas} onChange={(e) => setNotasOlfativas(e.target.value)} />
+        <Campo etiqueta="Ocasiones recomendadas" area rows={2} maxLength={240} placeholder="Ej. Oficina y reuniones de tarde" value={ocasiones} onChange={(e) => setOcasiones(e.target.value)} />
+        <CampoSelect etiqueta="Estado del perfil" value={estadoPerfil} onChange={(e) => setEstadoPerfil(e.target.value)} ayuda="Los perfiles orientativos o por revisar llevan un aviso en la ficha pública.">
+          <option value="confirmado">Confirmado</option>
+          <option value="orientativo">Orientativo</option>
+          <option value="por_revisar">Por revisar</option>
+        </CampoSelect>
+      </fieldset>
       {pedirCodigo && (
         <Campo etiqueta="Código de la fragancia" placeholder="Ej.: UNI-011" maxLength={10} value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} ayuda="Esta categoría aún no tiene fragancias: escribe el código completo (tres letras, guion y tres números)." />
       )}

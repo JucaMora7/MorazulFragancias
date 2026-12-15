@@ -136,7 +136,7 @@ function Contenido({ producto: p, onCambio, onEntrada, onEditarFragancia }) {
           </Boton>
         )}
         <Boton variante="texto" onClick={() => onEditarFragancia(p.id_fragancia)}>
-          Editar la fragancia (nombre, foto, categoría)
+          Editar fragancia
         </Boton>
       </div>
     </div>
